@@ -1,0 +1,13 @@
+# Build record
+
+This is a record of a successful cross-build, not a verified clean-room recipe. The exact upstream Codex revision is listed in README.md. The saved Cargo.lock represents the experiment, including resolved Git revisions and crate checksums.
+
+Apply `01-Cargo.toml.patch` to the upstream checkout from its root with `patch -p1`. It adds a per-package core build profile and removes the unused V8 override for the experiment. Patches 02 and 03 have paths rooted at `source/`; apply from a parent containing `source/codex-rs` using `patch -p1`. Patch 02 allows an optional system protoc; the cross-build used the vendored Linux host protoc. Patch 03 changes Android file-mode integer conversions.
+
+Patch 04 applies to the Cargo Git checkout for [mxc](https://github.com/microsoft/mxc) at `c66201839d63cae2239db5e92f1f1d6076cf5181`; its path includes the Cargo cache directory. Patch 05 applies to the Cargo registry source for `pagable` 0.4.1. Use `patch` with an appropriate strip count from the parent of each recorded path, and inspect changes before applying. Editing Cargo cache files is an experimental technique: isolate CARGO_HOME and verify originals before patching.
+
+The preserved `build/build.sh` expects `/work/source/codex-rs`, `/work/cargo`, `/work/target`, `/work/android-ndk-r27d`, and `/work/termux-openssl`. The OpenSSL directory contained the actual target phone's public headers and ARM shared libraries. It built dynamically against libssl.so.3 and libcrypto.so.3, so a compatible Termux installation must provide them. The successful build used NDK `armv7a-linux-androideabi24-clang` and LLVM ar, Rust 1.100.0, `--locked --offline`, one build job, dev profile with debug information disabled and incremental compilation off. The per-package override sets codex-core codegen units to one.
+
+The Dockerfile used `python:3.12-slim`, resolved at the time to `sha256:191083cdf6c7bda8c76158983163ead5d5cf7b77cf3033e805bb0f5296f51b4b`. It installs unpinned Debian packages and downloads rustup. Independent rebuilds may differ. The build required manually fetching dependencies before the offline build and copying the patched dependency files. The input hashes in `build/INPUT-SHA256SUMS` identify the original local archives, which are not part of this repository; the binary hash is also in README.md.
+
+For interactive use, the experimental launcher exported the Termux library directory in `LD_LIBRARY_PATH` and invoked the binary with `--no-daemon`. No daemon package was built. The launcher and output binary are not supplied by this repository. See README.md for the verified results and unresolved limitations.
