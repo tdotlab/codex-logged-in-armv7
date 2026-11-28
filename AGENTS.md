@@ -1,3 +1,5 @@
 # Repository guidance
 
-Preserve the exact upstream revision, lockfile, and experimental patches. Document evidence and distinguish successful compilation, phone startup, authenticated response, and sandbox verification. Do not commit credentials, personal paths, binary archives, or build caches.
+README.md is the product page and the record of what was checked; BUILD.md is the recipe. `build/` holds the scripts, `patches/` the source changes (listed in `patches/patches.json` and in both READMEs).
+
+Keep claims tied to evidence: say which device or emulator and which package revision a check ran on. The Android build has no sandbox; never describe it as sandboxed. Do not commit credentials, personal paths, binaries or build caches, and strip personal details from screenshots.

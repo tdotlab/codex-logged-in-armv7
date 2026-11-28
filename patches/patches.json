@@ -1,0 +1,12 @@
+[
+  {"patch": "01-Cargo.toml.patch", "root": "checkout", "strip": 1, "change": "drop V8 git override, lighter dev profile for codex-core"},
+  {"patch": "02-build.rs.patch", "root": "checkout", "strip": 2, "change": "allow a system protoc"},
+  {"patch": "03-unix.rs.patch", "root": "checkout", "strip": 2, "change": "32-bit Android file metadata integer types"},
+  {"patch": "04-dispatch.rs.patch", "root": "CARGO_HOME", "strip": 1, "change": "mxc-sdk: skip policy hash log off desktop targets"},
+  {"patch": "05-pagable_arc.rs.patch", "root": "CARGO_HOME", "strip": 1, "change": "pagable: 32-bit Android size assertion"},
+  {"patch": "06-exec_policy.patch", "root": "checkout", "strip": 2, "change": "prompt on Android, which has no sandbox"},
+  {"patch": "07-tool-mode.patch", "root": "checkout", "strip": 2, "change": "direct tools when code mode is unavailable"},
+  {"patch": "08-android-daemon.patch", "root": "checkout", "strip": 2, "change": "do not auto-start the shared background server"},
+  {"patch": "09-android-updates.patch", "root": "checkout", "strip": 2, "change": "disable the update check"},
+  {"patch": "10-android-approvals.patch", "root": "checkout", "strip": 2, "change": "ask, instead of refusing, in folders that are not projects"}
+]

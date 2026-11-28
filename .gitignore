@@ -5,3 +5,5 @@
 /cargo-home/
 *.exe
 .env
+/out/
+*.deb
