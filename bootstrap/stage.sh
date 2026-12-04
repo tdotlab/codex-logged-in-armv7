@@ -27,13 +27,23 @@ if [ -f "$OUT/state-in.tar" ]; then
     echo "restored: $(docker exec "$NAME" ls /data/data/.built-packages | wc -l) packages"
 fi
 
-set +e
-docker exec -e ARCH="$ARCH" -e PKG="${PKG:-com.cdxlab}" \
-    -e TERMUX_PACKAGES_REF="${TERMUX_PACKAGES_REF:-master}" "$NAME" \
-    timeout "${STAGE_MINUTES:-290}m" bash /home/builder/bootstrap.sh
-rc=$?
-set -e
-echo "bootstrap.sh exit $rc"
+# Source downloads and Maven Central fail now and then (a timeout from nano-editor.org,
+# 429s during apt's Gradle step). Packages already built are skipped on a retry, so try
+# again while the stage has time left.
+deadline=$(( $(date +%s) + ${STAGE_MINUTES:-290} * 60 ))
+for attempt in 1 2 3; do
+    left=$(( deadline - $(date +%s) ))
+    [ "$left" -gt 60 ] || { rc=124; break; }
+    set +e
+    docker exec -e ARCH="$ARCH" -e PKG="${PKG:-com.cdxlab}" \
+        -e TERMUX_PACKAGES_REF="${TERMUX_PACKAGES_REF:-master}" "$NAME" \
+        timeout "${left}s" bash /home/builder/bootstrap.sh
+    rc=$?
+    set -e
+    echo "bootstrap.sh attempt $attempt exit $rc"
+    case "$rc" in 0|124) break ;; esac
+    sleep 60
+done
 
 zip=/home/builder/termux-packages/bootstrap-$ARCH.zip
 if [ "$rc" = 0 ] && docker exec "$NAME" test -s "$zip"; then
