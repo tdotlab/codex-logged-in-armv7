@@ -1,4 +1,4 @@
-# Codex, logged in, on a 32-bit phone
+# Codex, logged in, on a 32-bit phone.
 
 **OpenAI Codex CLI running in Termux on 32-bit ARM Android, logged in to your own ChatGPT account.** You sign in, the models answer, and Codex works on files on the phone. No API key.
 
