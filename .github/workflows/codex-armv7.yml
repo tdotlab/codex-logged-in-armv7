@@ -31,7 +31,7 @@ jobs:
           # The final link of codex is large; extra swap keeps a 16 GB runner out of the OOM killer.
           sudo fallocate -l 16G /mnt/extra.swap && sudo chmod 600 /mnt/extra.swap
           sudo mkswap /mnt/extra.swap >/dev/null && sudo swapon /mnt/extra.swap
-          sudo mkdir -p /mnt/work /mnt/out && sudo chown "$USER" /mnt/work /mnt/out
+          sudo mkdir -p /mnt/work /mnt/out && sudo chown "$USER" /mnt /mnt/work /mnt/out
           free -g; df -h / /mnt; nproc
 
       - name: NDK r27d
@@ -48,7 +48,7 @@ jobs:
       - name: Termux openssl
         run: |
           curl -fsSLo /mnt/openssl.deb "https://packages.termux.dev/apt/termux-main/$OPENSSL_DEB" || {
-            echo "::error::$OPENSSL_DEB is gone from the Termux repository; pin the current one"; exit 1; }
+            echo "::error::could not download $OPENSSL_DEB; if Termux has moved on, pin the current one"; exit 1; }
           echo "$OPENSSL_SHA256  /mnt/openssl.deb" | sha256sum -c
           dpkg-deb -x /mnt/openssl.deb /mnt/openssl
           mkdir -p /mnt/work/termux-openssl
