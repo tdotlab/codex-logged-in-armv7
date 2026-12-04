@@ -72,6 +72,12 @@ Built from [openai/codex](https://github.com/openai/codex) tag `rust-v0.174.0-al
 | [08](patches/08-android-daemon.patch) | Does not start the shared background server |
 | [09](patches/09-android-updates.patch) | Turns off the update check, which cannot update this build |
 | [10](patches/10-android-approvals.patch) | Asks, instead of refusing every command, in folders that are not projects |
+| [11](patches/11-hooks-review-dismissal.patch) | Revision 3: remembers a dismissed hooks review until a hook changes |
+| [12](patches/12-android-frame-rate.patch) | Revision 3: caps terminal redraws at 30 fps on Android |
+| [13](patches/13-android-log-level.patch) | Revision 3: keeps the diagnostic database at INFO on Android |
+| [14](patches/14-notify-on-process-exit.patch) | Revision 3: tells the model when a background command exits (off by default) |
+
+Revision 3 has not been released or run on a device. GitHub Actions builds it as an untested prerelease named `ci-codex-…`; the checks above do not cover it.
 
 To rebuild it yourself, see [BUILD.md](BUILD.md).
 

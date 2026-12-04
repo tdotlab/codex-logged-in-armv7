@@ -24,6 +24,12 @@ docker run --rm -v "$PWD:/in:ro" -v "$PWD/out:/out" -v codex-armv7-work:/work co
 
 [`Cargo.lock`](Cargo.lock) records the dependency selection of the released binary.
 
+## GitHub Actions
+
+[`codex-armv7.yml`](.github/workflows/codex-armv7.yml) runs the same three steps on an `ubuntu-24.04` runner whenever `patches/` or `build/` changes, or on demand. It takes the runner's preinstalled NDK r27d (downloading it if missing) and the Termux `openssl_1:3.6.5_arm.deb`, checked against a pinned SHA-256. The outputs go to a prerelease tagged `ci-codex-<version>-<revision>-<commit>`. These prereleases are untested builds, not releases.
+
+[`termux-bootstrap.yml`](.github/workflows/termux-bootstrap.yml) builds Termux bootstrap zips for `arm` and `aarch64` from source with [`bootstrap/bootstrap.sh`](bootstrap/bootstrap.sh), for an app package name other than `com.termux` (the `PKG` setting). The compile runs past the 6-hour job limit, so [`bootstrap/stage.sh`](bootstrap/stage.sh) stops each stage after 290 minutes and hands the build state to the next stage as an artifact; three stages are chained. The zips go to a prerelease tagged `ci-bootstrap-<commit>`. `termux-packages` is pinned in the workflow.
+
 ## What this does not establish
 
 The release was built from a prepared volume and a fresh upstream clone and Cargo home. Nobody has yet reproduced it on a second machine, and identical output is not claimed.
