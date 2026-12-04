@@ -11,8 +11,8 @@ cd $R
 [ -d codex/.git ] || git -c advice.detachedHead=false clone --quiet --depth 1 --branch "$TAG" https://github.com/openai/codex.git codex
 cd codex
 git log -1 --format='source %H %cI %s'
-git checkout --quiet -- .
-for n in 01:1 02:2 03:2 06:2 07:2 08:2 09:2 10:2; do
+git checkout --quiet -- . && git clean -fdq
+for n in 01:1 02:2 03:2 06:2 07:2 08:2 09:2 10:2 11:1 12:1 13:1 14:1; do
     f=$(ls $P/${n%:*}-*.patch)
     tr -d '\r' < "$f" | git apply -p${n#*:} -
     echo "applied $(basename "$f")"
