@@ -1,0 +1,80 @@
+# Termux bootstraps for a renamed app (default com.cdxlab), compiled from source for 32-bit
+# and 64-bit ARM. The compile takes hours, so it runs in up to three chained stages of
+# about five hours each; a stage that finishes leaves the later ones nothing to do.
+# The bootstraps go to a prerelease named ci-bootstrap-<commit>.
+name: Termux bootstrap
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - bootstrap/**
+      - .github/workflows/termux-bootstrap.yml
+      - .github/workflows/bootstrap-stage.yml
+
+env:
+  PKG: com.cdxlab
+  # The termux-packages commit the first bootstraps were built from (2026-11-28).
+  TERMUX_PACKAGES_REF: b86aa10b215a5dc64ccbe869704d9c371d756958
+
+jobs:
+  config:
+    runs-on: ubuntu-24.04
+    outputs:
+      pkg: ${{ env.PKG }}
+      ref: ${{ env.TERMUX_PACKAGES_REF }}
+    steps:
+      - run: echo "package $PKG, termux-packages $TERMUX_PACKAGES_REF"
+
+  stage1:
+    needs: config
+    strategy: {fail-fast: false, matrix: {arch: [arm, aarch64]}}
+    uses: ./.github/workflows/bootstrap-stage.yml
+    with: {stage: '1', arch: '${{ matrix.arch }}', pkg: '${{ needs.config.outputs.pkg }}', termux_packages_ref: '${{ needs.config.outputs.ref }}'}
+
+  stage2:
+    needs: [config, stage1]
+    strategy: {fail-fast: false, matrix: {arch: [arm, aarch64]}}
+    uses: ./.github/workflows/bootstrap-stage.yml
+    with: {stage: '2', previous: '1', arch: '${{ matrix.arch }}', pkg: '${{ needs.config.outputs.pkg }}', termux_packages_ref: '${{ needs.config.outputs.ref }}'}
+
+  stage3:
+    needs: [config, stage2]
+    strategy: {fail-fast: false, matrix: {arch: [arm, aarch64]}}
+    uses: ./.github/workflows/bootstrap-stage.yml
+    with: {stage: '3', previous: '2', arch: '${{ matrix.arch }}', pkg: '${{ needs.config.outputs.pkg }}', termux_packages_ref: '${{ needs.config.outputs.ref }}'}
+
+  release:
+    needs: [config, stage3]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: bootstrap-*
+          merge-multiple: true
+          path: out
+      - name: Prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          ls -l out
+          [ -f out/bootstrap-arm.zip ] && [ -f out/bootstrap-aarch64.zip ]
+          tag=ci-bootstrap-${GITHUB_SHA::7}
+          cat > notes.md <<NOTES
+          Automated build, not a Codex release and not tested on a device.
+
+          Termux bootstraps compiled from source for the app package \`$PKG\` (every path is
+          \`/data/data/$PKG\`), from termux-packages \`$TERMUX_PACKAGES_REF\` plus
+          \`openssl ca-certificates git ripgrep proot-distro\`. Recipe: \`bootstrap/\` at
+          ${GITHUB_SHA}. Workflow run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}
+
+          \`\`\`
+          $(cat out/*.sha256)
+          \`\`\`
+          NOTES
+          gh release delete "$tag" --yes --cleanup-tag 2>/dev/null || true
+          gh release create "$tag" --prerelease --latest=false --target "$GITHUB_SHA" \
+            --title "CI bootstraps for $PKG (${GITHUB_SHA::7}, untested)" --notes-file notes.md \
+            out/bootstrap-arm.zip out/bootstrap-aarch64.zip
