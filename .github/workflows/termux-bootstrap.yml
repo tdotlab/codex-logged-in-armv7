@@ -75,6 +75,15 @@ jobs:
           \`\`\`
           NOTES
           gh release delete "$tag" --yes --cleanup-tag 2>/dev/null || true
-          gh release create "$tag" --prerelease --latest=false --target "$GITHUB_SHA" \
-            --title "CI bootstraps for $PKG (${GITHUB_SHA::7}, untested)" --notes-file notes.md \
-            out/bootstrap-arm.zip out/bootstrap-aarch64.zip
+          create() {
+            gh release create "$tag" --prerelease --latest=false "$@" \
+              --title "CI bootstraps for $PKG (${GITHUB_SHA::7}, untested)" --notes-file notes.md \
+              out/bootstrap-arm.zip out/bootstrap-aarch64.zip
+          }
+          # GitHub refused (403) to let the workflow token tag one commit of this branch, 86c8479,
+          # while later ones worked. If it refuses again, tag the default branch; the title
+          # and the notes still name the commit that was built.
+          create --target "$GITHUB_SHA" || {
+            echo "::warning::GitHub refused a tag on $GITHUB_SHA; tagging the default branch instead"
+            create
+          }
