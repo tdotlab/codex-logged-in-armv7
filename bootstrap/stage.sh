@@ -35,7 +35,7 @@ for attempt in 1 2 3; do
     left=$(( deadline - $(date +%s) ))
     [ "$left" -gt 60 ] || { rc=124; break; }
     set +e
-    docker exec -e ARCH="$ARCH" -e PKG="${PKG:-com.cdxlab}" \
+    docker exec -e ARCH="$ARCH" -e PKG="${PKG:-com.tenrex}" \
         -e TERMUX_PACKAGES_REF="${TERMUX_PACKAGES_REF:-master}" "$NAME" \
         timeout "${left}s" bash /home/builder/bootstrap.sh
     rc=$?

@@ -6,7 +6,7 @@
 # TERMUX_PACKAGES_REF: termux-packages commit to build (default: master).
 set -euo pipefail
 
-PKG=${PKG:-com.cdxlab}
+PKG=${PKG:-com.tenrex}
 ARCH=${ARCH:-aarch64}
 # Codex needs openssl and ca-certificates; git and ripgrep are what it reaches for.
 # proot-distro gets a normal Linux userland (apt and all) inside the renamed app.

@@ -1,4 +1,4 @@
-# Termux bootstraps for a renamed app (default com.cdxlab), compiled from source for 32-bit
+# Termux bootstraps for a renamed app (default com.tenrex), compiled from source for 32-bit
 # and 64-bit ARM. The compile takes hours, so it runs in up to three chained stages of
 # about five hours each; a stage that finishes leaves the later ones nothing to do.
 # The bootstraps go to a prerelease named ci-bootstrap-<commit>.
@@ -12,7 +12,7 @@ on:
       - .github/workflows/bootstrap-stage.yml
 
 env:
-  PKG: com.cdxlab
+  PKG: com.tenrex
   # The termux-packages commit the first bootstraps were built from (2026-11-28).
   TERMUX_PACKAGES_REF: b86aa10b215a5dc64ccbe869704d9c371d756958
 
