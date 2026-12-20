@@ -16,14 +16,14 @@ package differs, byte-rewrite them with `rename-bootstrap.py` (same-length names
 
 ## Current state (2026-12-20)
 
-The working bootstrap is the prerelease `ci-bootstrap-f1cec3c`, built on branch
-`claude/project-thread-6rzhz2` (commit `f1cec3c`) for `PKG=com.cdxlab` from `termux-packages`
-`b86aa10b215a5dc64ccbe869704d9c371d756958` (2026-11-28). The recipe default has since moved
-to `com.tenrex` (commit `2de9872`, branch `claude/project-thread-4b2tlt`, pushed with
-`[skip ci]`), so **no bootstrap built natively for `com.tenrex` exists yet**; the Tenrex APK
-renames the `com.cdxlab` one in CI. Branches: `main` is older; `claude/project-thread-6rzhz2`
-holds the CI workflows; `claude/project-thread-4b2tlt` is newest; `desktop-patches-11-14`
-holds Codex patches 11-14, unrelated to the bootstrap.
+The working bootstrap is the prerelease `ci-bootstrap-f1cec3c` (commit `f1cec3c`), built for
+`PKG=com.cdxlab` from `termux-packages` `b86aa10b215a5dc64ccbe869704d9c371d756958`
+(2026-11-28). The recipe default has since moved to `com.tenrex` (commit `2de9872`), so
+**no bootstrap built natively for `com.tenrex` exists yet**; the Tenrex APK renames the
+`com.cdxlab` one in CI. Everything is on `main` as of 2026-12-20: the CI workflows, patches
+11-14 and these docs. Pushes that touch `bootstrap/**` or the workflow files start the
+290-minute chained build, and pushes touching `patches/**` or `build/**` start the Codex
+armv7 build, so put `[skip ci]` in the message of any push that should not build.
 
 ## How a build runs
 
