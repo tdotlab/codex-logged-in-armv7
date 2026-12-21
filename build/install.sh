@@ -10,9 +10,7 @@ case "$(uname -m)" in
     armv7*|armv8l|arm) ;;
     *) echo "This build is for 32-bit ARM; this device reports $(uname -m)." >&2; exit 1 ;;
 esac
-for lib in libssl.so.3 libcrypto.so.3; do
-    [ -e "$prefix/lib/$lib" ] || { echo "Missing $lib. Run: pkg install openssl" >&2; exit 1; }
-done
+[ -e "$prefix/etc/tls/cert.pem" ] || { echo "Missing certificates. Run: pkg install ca-certificates" >&2; exit 1; }
 (cd "$here" && sha256sum -c SHA256SUMS >/dev/null) || { echo "Checksum mismatch." >&2; exit 1; }
 if [ -e "$dest" ] || [ -L "$dest" ]; then
     backup=$dest.before-armv7.$(date +%Y%m%d%H%M%S)

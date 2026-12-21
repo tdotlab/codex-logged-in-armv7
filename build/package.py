@@ -6,7 +6,7 @@ the packages and already holds the stripped `codex`, /work holds the prepared tr
 import hashlib, json, os, pathlib, re, shutil, subprocess, tarfile
 
 VERSION = "0.174.0-alpha.9"
-REVISION = "3"
+REVISION = "4"
 NAME = "codex-termux-armv7"
 PREFIX = "data/data/com.termux/files/usr"
 REPO_URL = "https://github.com/tdotlab/codex-logged-in-armv7"
@@ -64,14 +64,21 @@ def collect_licenses(dest):
     (dest / "NO-LICENSE-FILE.txt").write_text(
         "These crates ship no license file; INDEX.tsv gives the license each declares.\n"
         + "\n".join(bare) + "\n")
-    print(f"licenses: {len(rows)} third-party crates, {len(bare)} without a license file")
+    # OpenSSL is linked in too, and no crate carries its license.
+    with tarfile.open("/work/release/openssl.tar.gz") as tf:
+        member = next(m for m in tf if re.fullmatch(r"openssl-[^/]+/LICENSE\.txt", m.name))
+        to = dest / member.name
+        to.parent.mkdir()
+        to.write_bytes(tf.extractfile(member).read())
+    print(f"licenses: {len(rows)} third-party crates, {len(bare)} without a license file, and OpenSSL")
 
 
 def docs_into(doc):
     doc.mkdir(parents=True)
     for name in ("LICENSE", "NOTICE"):
         shutil.copyfile(tree / name, doc / name)
-    shutil.copyfile(src / "build" / "PACKAGE-README.md", doc / "README.md")
+    readme = (src / "build" / "PACKAGE-README.md").read_text()
+    text(doc / "README.md", readme.replace("@VERSION@", f"{VERSION}-{REVISION}"))
     (doc / "patches").mkdir()
     for p in sorted((src / "patches").glob("[0-9][0-9]-*.patch")):
         (doc / "patches" / p.name).write_bytes(p.read_bytes().replace(b"\r\n", b"\n"))
@@ -109,7 +116,7 @@ Version: {deb_version}
 Architecture: arm
 Maintainer: tdotlab <tdotlab@users.noreply.github.com>
 Installed-Size: {size_kb}
-Depends: openssl, ca-certificates
+Depends: ca-certificates
 Recommends: git, ripgrep
 Conflicts: codex
 Homepage: {REPO_URL}

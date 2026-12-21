@@ -18,7 +18,7 @@ In the read-only and workspace modes this build asks before running shell comman
 
 ## Requirements
 
-A 32-bit ARM Android phone running Termux (the F-Droid or GitHub build), with `openssl` and `ca-certificates`. The binary targets Android API 24 and later, but it has only been run on a Samsung Galaxy A10e with Android 11.
+A 32-bit ARM Android phone running Termux (the F-Droid or GitHub build), with `ca-certificates`. OpenSSL is built in, so upgrading Termux's own copy does not affect Codex. The binary targets Android API 24 and later, but it has only been run on a Samsung Galaxy A10e with Android 11.
 
 ## Install
 
@@ -26,7 +26,7 @@ The package:
 
 ```sh
 pkg update
-apt install ./codex-termux-armv7_0.174.0-alpha.9-2_arm.deb
+apt install ./codex-termux-armv7_@VERSION@_arm.deb
 ```
 
 Remove it with `pkg uninstall codex-termux-armv7`.
@@ -34,8 +34,8 @@ Remove it with `pkg uninstall codex-termux-armv7`.
 Or the tarball:
 
 ```sh
-tar -xzf codex-termux-armv7-0.174.0-alpha.9-2-arm.tar.gz
-sh codex-termux-armv7-0.174.0-alpha.9-2/install.sh
+tar -xzf codex-termux-armv7-@VERSION@-arm.tar.gz
+sh codex-termux-armv7-@VERSION@/install.sh
 ```
 
 The installer renames an existing `codex` before copying this one into place. Use one method, not both.
@@ -68,6 +68,10 @@ The patches are in `patches/`, and this notice is how the modified files are ide
 | 08 | Does not start the shared background server |
 | 09 | Turns off the update check, which cannot update this build |
 | 10 | Asks, instead of refusing every command, in folders that are not projects |
+| 11 | Remembers a dismissed hooks review until a hook changes |
+| 12 | Caps terminal redraws at 30 fps on Android |
+| 13 | Keeps the diagnostic database at INFO on Android |
+| 14 | Tells the model when a background command exits (off by default) |
 
 ## Limits
 
@@ -78,4 +82,4 @@ The patches are in `patches/`, and this notice is how the modified files are ide
 
 ## License
 
-Codex is Apache-2.0; see `LICENSE` and `NOTICE`. Licenses of the linked Rust crates are in `third-party-licenses/`.
+Codex is Apache-2.0; see `LICENSE` and `NOTICE`. Licenses of the linked Rust crates and of OpenSSL are in `third-party-licenses/`.

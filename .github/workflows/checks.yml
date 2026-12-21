@@ -1,0 +1,17 @@
+# Quick checks of the recipes, in seconds: nothing here compiles Codex or a bootstrap.
+name: Checks
+on:
+  workflow_dispatch:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: shellcheck -S warning bootstrap/*.sh build/*.sh tests/*.sh
+      - run: python3 -m unittest discover -s tests

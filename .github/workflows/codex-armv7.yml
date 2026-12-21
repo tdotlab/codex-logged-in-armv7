@@ -1,6 +1,7 @@
 # Cross-compiles the armv7 Codex release (build/, patches/) on a GitHub-hosted runner, the
 # same steps as BUILD.md, and publishes the .deb, tarball and stripped binary as a
-# prerelease named ci-codex-<version>-<revision>-<commit>. Nothing here is tested on a device.
+# prerelease named ci-codex-<version>-<revision>-<commit>. The package is installed and started
+# in an emulated Termux first; nothing here is tested on a device.
 name: Codex armv7
 on:
   workflow_dispatch:
@@ -11,11 +12,9 @@ on:
       - .github/workflows/codex-armv7.yml
 
 env:
-  # Inputs BUILD.md names: NDK r27d and the 32-bit Termux openssl package (OpenSSL 3.6.5).
+  # The one input BUILD.md names that the scripts do not download.
   NDK_VERSION: 27.3.13750724
   NDK_URL: https://dl.google.com/android/repository/android-ndk-r27d-linux.zip
-  OPENSSL_DEB: pool/main/o/openssl/openssl_1:3.6.5_arm.deb
-  OPENSSL_SHA256: 4271df34c1cad73da0143b6d9013df4b80a4f6fc4d8a107f4069ef864606e0a9
 
 jobs:
   build:
@@ -45,15 +44,6 @@ jobs:
           grep "Pkg.Revision" "$ndk/source.properties"
           echo "NDK_DIR=$ndk" >> "$GITHUB_ENV"
 
-      - name: Termux openssl
-        run: |
-          curl -fsSLo /mnt/openssl.deb "https://packages.termux.dev/apt/termux-main/$OPENSSL_DEB" || {
-            echo "::error::could not download $OPENSSL_DEB; if Termux has moved on, pin the current one"; exit 1; }
-          echo "$OPENSSL_SHA256  /mnt/openssl.deb" | sha256sum -c
-          dpkg-deb -x /mnt/openssl.deb /mnt/openssl
-          mkdir -p /mnt/work/termux-openssl
-          cp -a /mnt/openssl/data/data/com.termux/files/usr/include /mnt/openssl/data/data/com.termux/files/usr/lib /mnt/work/termux-openssl/
-
       - name: Build image
         run: docker build -q -t codex-armv7-build build
 
@@ -73,6 +63,15 @@ jobs:
             -v "$NDK_DIR:/work/android-ndk-r27d:ro" codex-armv7-build python /in/build/package.py
           sudo chown -R "$USER" /mnt/out
           ls -l /mnt/out
+
+      - name: Start it in an emulated Termux
+        run: |
+          sudo apt-get install -y -qq qemu-user-static >/dev/null
+          bash tests/smoke-armv7.sh /mnt/out
+          echo "OpenSSL in Termux's repository today:"
+          docker run --rm --platform linux/arm --security-opt seccomp=unconfined --user 1000:1000 -w /tmp \
+            --entrypoint /data/data/com.termux/files/usr/bin/bash termux/termux-docker:arm -c \
+            'cd ~ && apt-get -qq update && apt-get -qq download openssl && ls *.deb && dpkg -c *.deb | grep -o "lib/lib[a-z]*\.so.*"' || true
 
       - uses: actions/upload-artifact@v4
         with:
