@@ -25,6 +25,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Emulated Termux
+        run: |
+          # For the test after the compile; first, so that a failure here costs a minute.
+          sudo apt-get update -qq && sudo apt-get install -y -qq qemu-user-static >/dev/null
+          echo "OpenSSL in Termux's repository today:"
+          docker run --rm --platform linux/arm --security-opt seccomp=unconfined --user 1000:1000 -w /tmp \
+            --entrypoint /data/data/com.termux/files/usr/bin/bash termux/termux-docker:arm -c \
+            'cd ~ && apt-get -qq update && apt-get -qq download openssl && ls *.deb && dpkg -c *.deb | grep -o "lib/lib[a-z]*\.so.*"'
+
       - name: Disk and swap
         run: |
           # The final link of codex is large; extra swap keeps a 16 GB runner out of the OOM killer.
@@ -64,15 +73,6 @@ jobs:
           sudo chown -R "$USER" /mnt/out
           ls -l /mnt/out
 
-      - name: Start it in an emulated Termux
-        run: |
-          sudo apt-get install -y -qq qemu-user-static >/dev/null
-          bash tests/smoke-armv7.sh /mnt/out
-          echo "OpenSSL in Termux's repository today:"
-          docker run --rm --platform linux/arm --security-opt seccomp=unconfined --user 1000:1000 -w /tmp \
-            --entrypoint /data/data/com.termux/files/usr/bin/bash termux/termux-docker:arm -c \
-            'cd ~ && apt-get -qq update && apt-get -qq download openssl && ls *.deb && dpkg -c *.deb | grep -o "lib/lib[a-z]*\.so.*"' || true
-
       - uses: actions/upload-artifact@v4
         with:
           name: codex-armv7
@@ -82,6 +82,9 @@ jobs:
             /mnt/out/codex
             /mnt/out/SHA256SUMS
             /mnt/out/Cargo.lock.release
+
+      - name: Start it in the emulated Termux
+        run: bash tests/smoke-armv7.sh /mnt/out
 
       - name: Prerelease
         env:
