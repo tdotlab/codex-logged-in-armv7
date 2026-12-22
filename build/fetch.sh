@@ -6,8 +6,14 @@ TAG=rust-v0.174.0-alpha.9
 R=/work/release
 P=/in/patches
 export CARGO_HOME=$R/cargo RUSTUP_TOOLCHAIN=1.100.0
+. /in/build/openssl.env
 mkdir -p $R
 cd $R
+if ! echo "$OPENSSL_SHA256  openssl.tar.gz" | sha256sum -c >/dev/null 2>&1; then
+    curl -fsSLo openssl.tar.gz --retry 3 \
+        "https://github.com/openssl/openssl/releases/download/openssl-$OPENSSL_VERSION/openssl-$OPENSSL_VERSION.tar.gz"
+    echo "$OPENSSL_SHA256  openssl.tar.gz" | sha256sum -c
+fi
 [ -d codex/.git ] || git -c advice.detachedHead=false clone --quiet --depth 1 --branch "$TAG" https://github.com/openai/codex.git codex
 cd codex
 git log -1 --format='source %H %cI %s'

@@ -13,6 +13,8 @@ This is an unofficial community alpha. OpenAI did not make it and does not suppo
 
 ## Install
 
+**December 2026: revision 2, the current release, does not start on an upgraded Termux.** It needs `libssl.so.3`, and Termux has moved to OpenSSL 4. Revision 4 has OpenSSL built in; see [the revisions](#what-differs-from-upstream).
+
 You need Termux (the F-Droid or GitHub build) on a 32-bit ARM Android device. Download the `.deb` from [Releases](../../releases), then:
 
 ```sh
@@ -77,10 +79,10 @@ Built from [openai/codex](https://github.com/openai/codex) tag `rust-v0.174.0-al
 | [13](patches/13-android-log-level.patch) | Revision 3: keeps the diagnostic database at INFO on Android |
 | [14](patches/14-notify-on-process-exit.patch) | Revision 3: tells the model when a background command exits (off by default) |
 
-Revision 3 has not been released or run on a device. GitHub Actions builds it as an untested prerelease named `ci-codex-…`; the checks above do not cover it.
+Revision 4 has the same patches as revision 3 and OpenSSL 3.6.5 built in. Neither has been released or run on a device. GitHub Actions builds them as untested prereleases named `ci-codex-…`; the checks above do not cover them. Revision 4 is installed and started in an emulated Termux without its OpenSSL libraries before it is published there ([`tests/smoke-armv7.sh`](tests/smoke-armv7.sh)). The build of commit `7feb5b1` also finished a turn over HTTPS in that emulator, against a stand-in model server, trusting a certificate through Termux's own list and refusing one that was not on it.
 
 To rebuild it yourself, see [BUILD.md](BUILD.md).
 
 ## License
 
-Codex is Apache-2.0; see [LICENSE](LICENSE) and [NOTICE](NOTICE). Release packages include the license files of the linked Rust crates. "OpenAI", "ChatGPT" and "Codex" are OpenAI's marks, used here to say what this software is.
+Codex is Apache-2.0; see [LICENSE](LICENSE) and [NOTICE](NOTICE). Release packages include the license files of the linked Rust crates and, from revision 4, of OpenSSL. "OpenAI", "ChatGPT" and "Codex" are OpenAI's marks, used here to say what this software is.

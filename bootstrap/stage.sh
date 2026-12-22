@@ -49,8 +49,12 @@ zip=/home/builder/termux-packages/bootstrap-$ARCH.zip
 if [ "$rc" = 0 ] && docker exec "$NAME" test -s "$zip"; then
     docker cp "$NAME:$zip" "$OUT/bootstrap-$ARCH.zip"
     (cd "$OUT" && sha256sum "bootstrap-$ARCH.zip" | tee "bootstrap-$ARCH.zip.sha256")
+    rm -rf /tmp/bs && mkdir -p /tmp/bs && unzip -q -o "$OUT/bootstrap-$ARCH.zip" -d /tmp/bs
+    # Without these the second stage runs no postinst, and says so only on the phone.
+    second=$(find /tmp/bs/etc/termux -name termux-bootstrap-second-stage.sh)
+    grep -q '^export TERMUX_PACKAGE_MANAGER="apt"$' "$second"
+    grep -q "^export TERMUX_PACKAGE_ARCH=\"$ARCH\"\$" "$second"
     # The renamed prefix must not mention com.termux outside comments, examples and docs.
-    mkdir -p /tmp/bs && unzip -q -o "$OUT/bootstrap-$ARCH.zip" -d /tmp/bs
     echo "files naming /data/data/com.termux:"
     grep -rl --binary-files=text '/data/data/com.termux' /tmp/bs || true
 elif [ "$rc" = 124 ]; then
