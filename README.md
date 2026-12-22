@@ -79,7 +79,7 @@ Built from [openai/codex](https://github.com/openai/codex) tag `rust-v0.174.0-al
 | [13](patches/13-android-log-level.patch) | Revision 3: keeps the diagnostic database at INFO on Android |
 | [14](patches/14-notify-on-process-exit.patch) | Revision 3: tells the model when a background command exits (off by default) |
 
-Revision 4 has the same patches as revision 3 and OpenSSL 3.6.5 built in. Neither has been released or run on a device. GitHub Actions builds them as untested prereleases named `ci-codex-…`; the checks above do not cover them. Revision 4 is installed and started in an emulated Termux without its OpenSSL libraries before it is published there ([`tests/smoke-armv7.sh`](tests/smoke-armv7.sh)).
+Revision 4 has the same patches as revision 3 and OpenSSL 3.6.5 built in. Neither has been released or run on a device. GitHub Actions builds them as untested prereleases named `ci-codex-…`; the checks above do not cover them. Revision 4 is installed and started in an emulated Termux without its OpenSSL libraries before it is published there ([`tests/smoke-armv7.sh`](tests/smoke-armv7.sh)). The build of commit `7feb5b1` also finished a turn over HTTPS in that emulator, against a stand-in model server, trusting a certificate through Termux's own list and refusing one that was not on it.
 
 To rebuild it yourself, see [BUILD.md](BUILD.md).
 
